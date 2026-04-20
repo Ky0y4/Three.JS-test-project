@@ -1,0 +1,115 @@
+<!--rolling cylinder (left and right)-->
+<!--press space to jump-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+    
+    <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/2.1.2/TweenMax.min.js"></script>
+    <script>
+        
+            var scene = new THREE.Scene();
+            var camera = new THREE.PerspectiveCamera(
+                75,
+                window.innerWidth/window.innerHeight,
+                0.1,
+                1000
+            )
+            camera.position.z = 5;
+            
+            var renderer = new THREE.WebGLRenderer({antialias: true});
+            renderer.setClearColor("#9D00FF");
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            document.body.appendChild(renderer.domElement);
+
+
+            window.addEventListener('resize', () => {
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                camera.aspect = window.innerWidth / window.innerHeight;
+
+                camera.updateProjectionMatrix();
+            })
+
+            var box = new THREE.CylinderGeometry(1, 1, 1, 8);
+
+            var mat = new THREE.MeshLambertMaterial({color: 0xFFCC00});
+            var mesh = new THREE.Mesh(box, mat);
+
+            mesh.position.x = -8;
+            mesh.position.y = -1;
+            mesh.rotation.x = Math.PI / 2;
+            mesh.rotation.y = Math.PI / 2;
+            scene.add(mesh);
+            
+
+            var light = new THREE.DirectionalLight(0xffffff, 1);
+            light.position.set(5, 5, 5);
+            scene.add(light);
+
+            var ambient = new THREE.AmbientLight(0xffffff, 0.3);
+            scene.add(light);
+            scene.add(ambient);
+
+            
+            var render = function() 
+            {
+                requestAnimationFrame(render);
+
+                renderer.render(scene, camera);
+                
+            }
+
+            render();
+
+            function moveRight() {
+            TweenMax.to(mesh.position, 2.5, {
+                x: 8,
+                ease: Power1.easeInOut,
+                onUpdate: function() {
+                    mesh.rotation.y -= 0.03; // clockwise
+                },
+                onComplete: moveLeft
+                });
+            }
+
+            function moveLeft() {
+                TweenMax.to(mesh.position, 2.5, {
+                    x: -8,
+                    ease: Power1.easeInOut,
+                    onUpdate: function() {
+                        mesh.rotation.y += 0.03; // counter-clockwise
+                    },
+                    onComplete: moveRight
+                });
+            }
+
+            moveRight();
+
+            var jumpTl = new TimelineMax({ paused: true });
+
+            jumpTl.to(mesh.position, 0.3, {
+                y: 2,
+                ease: Power2.easeOut
+            });
+
+            jumpTl.to(mesh.position, 0.3, {
+                y: -1,
+                ease: Bounce.easeOut
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.code === 'Space') {
+                    jumpTl.restart(); // restart so it works every press
+                }
+            });
+
+    </script>
+</body>
+</html>
