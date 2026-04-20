@@ -37,10 +37,10 @@
                 camera.updateProjectionMatrix();
             })
 
-            var box = new THREE.CylinderGeometry(1, 1, 1, 8);
+            var c = new THREE.CylinderGeometry(1, 1, 1, 8);
 
             var mat = new THREE.MeshLambertMaterial({color: 0xFFCC00});
-            var mesh = new THREE.Mesh(box, mat);
+            var mesh = new THREE.Mesh(c, mat);
 
             mesh.position.x = -8;
             mesh.position.y = -1;
